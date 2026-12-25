@@ -1,184 +1,166 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
   <title>Expense Manager</title>
+
   <link rel="stylesheet" href="style.css">
+
 </head>
+
 <body>
 
-<a href="login.html"
-   style="display:inline-block;
-   padding:12px 20px;
-   margin:15px;
-   background:#2563eb;
-   color:white;
-   text-decoration:none;
-   border-radius:8px;
-   font-weight:bold;">
-   Login / Sign Up
-</a>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Expense Manager home">
-        <span class="brand-mark">₹</span>
-        <span>Expense<span class="brand-light">ly</span></span>
-      </a>
-      <div class="side-label">MENU</div>
-      <nav>
-        <a class="nav-link active" href="#dashboard"><span>▦</span> Dashboard</a>
-        <a class="nav-link" href="#transactions"><span>⇄</span> Transactions</a>
-        <a class="nav-link" href="#analytics"><span>◔</span> Analytics</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="tip-card">
-          <div class="tip-icon">✦</div>
-          <strong>Small steps add up.</strong>
-          <p>Track your spending regularly to understand where your money goes.</p>
-        </div>
-        <div class="local-note"><span class="status-dot"></span> Your data is stored on this device</div>
+  <header class="header">
+
+    <div>
+      <h1>Expense Manager</h1>
+      <p>Manage your income and expenses</p>
+    </div>
+
+    <div class="account">
+      <span id="user-email"></span>
+      <button id="logout-btn" class="logout">
+        Log Out
+      </button>
+    </div>
+
+  </header>
+
+  <main class="container">
+
+    <p id="status-message" role="status"></p>
+
+    <section class="summary">
+
+      <div class="summary-card">
+        <h3>Total Income</h3>
+        <p id="income-total">₹0.00</p>
       </div>
-    </aside>
 
-    <main class="main-content">
-      <header class="topbar">
-        <div>
-          <div class="eyebrow" id="todayLabel">PERSONAL FINANCE</div>
-          <h1>Dashboard</h1>
-          <p class="subtitle">Here's your financial overview.</p>
-        </div>
-        <button class="primary-btn" id="openAddBtn"><span>＋</span> Add transaction</button>
-      </header>
-
-      <section class="summary-grid" id="dashboard">
-        <article class="summary-card balance-card">
-          <div class="card-top"><span>Total balance</span><span class="metric-icon">◈</span></div>
-          <div class="metric-value" id="totalBalance">₹0</div>
-          <div class="metric-foot"><span class="mini-dot light"></span> Income minus expenses</div>
-        </article>
-        <article class="summary-card">
-          <div class="card-top"><span>Total income</span><span class="metric-icon income-icon">↗</span></div>
-          <div class="metric-value" id="totalIncome">₹0</div>
-          <div class="metric-foot"><span class="mini-dot green"></span> Money received</div>
-        </article>
-        <article class="summary-card">
-          <div class="card-top"><span>Total expenses</span><span class="metric-icon expense-icon">↘</span></div>
-          <div class="metric-value" id="totalExpense">₹0</div>
-          <div class="metric-foot"><span class="mini-dot red"></span> Money spent</div>
-        </article>
-        <article class="summary-card">
-          <div class="card-top"><span>Transactions</span><span class="metric-icon count-icon">≡</span></div>
-          <div class="metric-value" id="transactionCount">0</div>
-          <div class="metric-foot"><span class="mini-dot blue"></span> Entries recorded</div>
-        </article>
-      </section>
-
-      <section class="content-grid" id="analytics">
-        <article class="panel spending-panel">
-          <div class="panel-heading">
-            <div><h2>Spending by category</h2><p>Where your expenses are going</p></div>
-            <span class="panel-symbol">◔</span>
-          </div>
-          <div id="categoryChart" class="category-chart">
-            <div class="empty-chart">Add an expense to see your category breakdown.</div>
-          </div>
-        </article>
-        <article class="panel quick-panel">
-          <div class="panel-heading">
-            <div><h2>Quick overview</h2><p>All recorded transactions</p></div>
-            <span class="panel-symbol">⌁</span>
-          </div>
-          <div class="overview-line">
-            <span>Income</span><strong class="text-green" id="overviewIncome">₹0</strong>
-          </div>
-          <div class="overview-track"><div class="track-income" id="incomeTrack"></div></div>
-          <div class="overview-line">
-            <span>Expenses</span><strong class="text-red" id="overviewExpense">₹0</strong>
-          </div>
-          <div class="overview-track"><div class="track-expense" id="expenseTrack"></div></div>
-          <div class="overview-foot" id="overviewMessage">Your overview will update as you add transactions.</div>
-        </article>
-      </section>
-
-      <section class="panel transactions-panel" id="transactions">
-        <div class="transactions-heading">
-          <div><h2>Recent transactions</h2><p>Review and manage your money activity</p></div>
-          <button class="outline-btn" id="viewAllBtn">View all</button>
-        </div>
-        <div class="filters">
-          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search transactions..."></label>
-          <select id="typeFilter" aria-label="Filter by type">
-            <option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option>
-          </select>
-          <select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option></select>
-          <select id="monthFilter" aria-label="Filter by month"><option value="all">All dates</option></select>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>PAYMENT</th><th>AMOUNT</th><th></th></tr></thead>
-            <tbody id="transactionRows">
-              <tr><td colspan="6" class="empty-row">No transactions yet. Add your first transaction to get started.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="table-footer"><span id="showingCount">Showing 0 transactions</span><button class="text-btn" id="clearFiltersBtn">Clear filters</button></div>
-      </section>
-
-      <footer>Made for better money habits <span>•</span> Expense Manager</footer>
-    </main>
-  </div>
-
-  <div class="modal-backdrop hidden" id="transactionModal">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-heading">
-        <div><div class="eyebrow">YOUR FINANCES</div><h2 id="modalTitle">Add transaction</h2><p>Enter the details below.</p></div>
-        <button class="close-btn" id="closeModalBtn" aria-label="Close">×</button>
+      <div class="summary-card">
+        <h3>Total Expenses</h3>
+        <p id="expense-total">₹0.00</p>
       </div>
-      <form id="transactionForm">
-        <input type="hidden" id="transactionId">
-        <div class="form-row">
-          <label>Transaction type
-            <select id="transactionType" required><option value="expense">Expense</option><option value="income">Income</option></select>
-          </label>
-          <label>Amount (₹)
-            <input id="amountInput" type="number" min="0.01" step="0.01" placeholder="e.g. 500" required>
-          </label>
-        </div>
-        <label>Title
-          <input id="titleInput" type="text" maxlength="60" placeholder="e.g. Grocery shopping" required>
-        </label>
-        <div class="form-row">
-          <label>Category
-            <select id="transactionCategory" required></select>
-          </label>
-          <label>Date
-            <input id="dateInput" type="date" required>
-          </label>
-        </div>
-        <div class="form-row">
-          <label>Payment method
-            <select id="paymentInput">
-              <option>UPI</option><option>Cash</option><option>Debit card</option><option>Credit card</option><option>Bank transfer</option><option>Net banking</option><option>Other</option>
-            </select>
-          </label>
-          <label>Note <span class="optional">(optional)</span>
-            <input id="noteInput" type="text" maxlength="120" placeholder="Add a short note">
-          </label>
-        </div>
-        <div class="form-actions"><button type="button" class="outline-btn" id="cancelBtn">Cancel</button><button type="submit" class="primary-btn" id="saveBtn">Save transaction</button></div>
-      </form>
+
+      <div class="summary-card">
+        <h3>Balance</h3>
+        <p id="balance-total">₹0.00</p>
+      </div>
+
     </section>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
+
+    <section class="panel">
+
+      <h2>Add Transaction</h2>
+
+      <form id="transaction-form">
+
+        <label for="title">Transaction Title</label>
+
+        <input
+          type="text"
+          id="title"
+          placeholder="Example: Salary or Food"
+          required
+        >
+
+        <label for="type">Transaction Type</label>
+
+        <select id="type" required>
+
+          <option value="expense">Expense</option>
+
+          <option value="income">Income</option>
+
+        </select>
+
+        <label for="amount">Amount (₹)</label>
+
+        <input
+          type="number"
+          id="amount"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter amount"
+          required
+        >
+
+        <label for="category">Category</label>
+
+        <input
+          type="text"
+          id="category"
+          placeholder="Example: Food"
+          required
+        >
+
+        <label for="payment-method">Payment Method</label>
+
+        <select id="payment-method">
+
+          <option value="">Select payment method</option>
+
+          <option value="Cash">Cash</option>
+
+          <option value="UPI">UPI</option>
+
+          <option value="Bank Transfer">Bank Transfer</option>
+
+          <option value="Card">Card</option>
+
+          <option value="Other">Other</option>
+
+        </select>
+
+        <label for="transaction-date">Date</label>
+
+        <input
+          type="date"
+          id="transaction-date"
+          required
+        >
+
+        <label for="notes">Notes</label>
+
+        <textarea
+          id="notes"
+          placeholder="Optional notes">
+        </textarea>
+
+        <button type="submit" class="primary">
+          Add Transaction
+        </button>
+
+      </form>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>My Transactions</h2>
+
+      <div id="transaction-list">
+
+        Loading transactions...
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="supabase-config.js"></script>
+
   <script src="script.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="supabase-config.js"></script>
-
-<script src="script.js"></script>
-
 </body>
+
 </html>

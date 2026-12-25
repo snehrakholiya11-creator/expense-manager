@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,18 +15,18 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #f1f5f9;
+      background: #eef2ff;
       font-family: Arial, sans-serif;
       padding: 20px;
     }
 
     .card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: white;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.08);
     }
 
     h1 {
@@ -42,10 +41,16 @@
       margin-bottom: 25px;
     }
 
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
     input {
       width: 100%;
       padding: 13px;
-      margin: 8px 0 15px;
+      margin-top: 7px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
@@ -54,12 +59,17 @@
     button {
       width: 100%;
       padding: 13px;
-      margin-top: 10px;
+      margin-top: 15px;
       border: none;
       border-radius: 8px;
       cursor: pointer;
       font-size: 15px;
       font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     .primary {
@@ -69,21 +79,19 @@
 
     .google {
       background: white;
-      color: #334155;
       border: 1px solid #cbd5e1;
+      color: #334155;
     }
 
     .switch {
       background: transparent;
       color: #2563eb;
-      padding: 5px;
     }
 
     #message {
+      text-align: center;
       color: #334155;
       font-size: 14px;
-      text-align: center;
-      margin-top: 15px;
       overflow-wrap: anywhere;
     }
   </style>
@@ -92,11 +100,17 @@
 <body>
 
   <main class="card">
+
     <h1>Expense Manager</h1>
-    <p class="subtitle" id="subtitle">Create your account</p>
+
+    <p class="subtitle" id="subtitle">
+      Welcome back! Log in to continue.
+    </p>
 
     <form id="auth-form">
-      <label for="email">Email address</label>
+
+      <label for="email">Email Address</label>
+
       <input
         type="email"
         id="email"
@@ -106,160 +120,226 @@
       >
 
       <label for="password">Password</label>
+
       <input
         type="password"
         id="password"
         placeholder="Enter your password"
-        autocomplete="current-password"
         minlength="6"
+        autocomplete="current-password"
         required
       >
 
-      <button type="submit" class="primary" id="submit-btn">
-        Create Account
+      <button
+        type="submit"
+        class="primary"
+        id="submit-btn">
+        Log In
       </button>
+
     </form>
 
-    <button type="button" class="google" id="google-btn">
+    <button
+      type="button"
+      class="google"
+      id="google-btn">
       Continue with Google
     </button>
 
-    <button type="button" class="switch" id="toggle-btn">
-      Already have an account? Log in
+    <button
+      type="button"
+      class="switch"
+      id="toggle-btn">
+      New user? Create an account
     </button>
 
     <p id="message" role="status"></p>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
 
   <script>
+
     const client = window.supabaseClient;
 
     const form = document.getElementById("auth-form");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+
     const submitBtn = document.getElementById("submit-btn");
     const googleBtn = document.getElementById("google-btn");
     const toggleBtn = document.getElementById("toggle-btn");
+
     const message = document.getElementById("message");
     const subtitle = document.getElementById("subtitle");
 
-    let mode = "signup";
+    const dashboardURL =
+      new URL("index.html", window.location.href).href;
 
-    const authPageUrl =
-      window.location.origin + window.location.pathname;
+    const loginURL =
+      new URL("login.html", window.location.href).href;
+
+    let mode = "login";
 
     if (!client) {
-      message.textContent =
-        "Supabase setup error. Check supabase-config.js.";
+      message.textContent = "Supabase configuration error.";
       form.hidden = true;
       googleBtn.hidden = true;
       toggleBtn.hidden = true;
     } else {
-      startPage();
+
+      // Redirect users who already have an active session.
+      client.auth.onAuthStateChange((event, session) => {
+
+        if (
+          session &&
+          ["INITIAL_SESSION", "SIGNED_IN"].includes(event)
+        ) {
+          window.location.replace(dashboardURL);
+        }
+
+      });
+
+      const params = new URLSearchParams(window.location.search);
+
+      const authError =
+        params.get("error_description") || params.get("error");
+
+      if (authError) {
+        message.textContent = authError;
+      }
     }
 
-    async function startPage() {
-      const { data, error } = await client.auth.getSession();
-
-      if (error) {
-        message.textContent = error.message;
-        return;
-      }
-
-      if (data.session) {
-        window.location.replace("index.html");
-      }
-    }
-
+    // Switch between login and signup.
     toggleBtn.addEventListener("click", () => {
-      mode = mode === "signup" ? "login" : "signup";
 
-      const signingUp = mode === "signup";
+      mode = mode === "login" ? "signup" : "login";
 
-      subtitle.textContent = signingUp
-        ? "Create your account"
-        : "Welcome back";
+      if (mode === "signup") {
 
-      submitBtn.textContent = signingUp
-        ? "Create Account"
-        : "Log In";
+        subtitle.textContent = "Create your new account";
 
-      toggleBtn.textContent = signingUp
-        ? "Already have an account? Log in"
-        : "New user? Create an account";
+        submitBtn.textContent = "Create Account";
 
-      passwordInput.autocomplete = signingUp
-        ? "new-password"
-        : "current-password";
+        toggleBtn.textContent =
+          "Already have an account? Log In";
+
+        password.autocomplete = "new-password";
+
+      } else {
+
+        subtitle.textContent = "Welcome back! Log in to continue.";
+
+        submitBtn.textContent = "Log In";
+
+        toggleBtn.textContent =
+          "New user? Create an account";
+
+        password.autocomplete = "current-password";
+      }
 
       message.textContent = "";
     });
 
+    // Email signup and login.
     form.addEventListener("submit", async (event) => {
-      event.preventDefault();
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+      event.preventDefault();
 
       submitBtn.disabled = true;
       message.textContent = "Please wait...";
 
       try {
+
+        let result;
+
         if (mode === "signup") {
-          const { data, error } = await client.auth.signUp({
-            email,
-            password,
+
+          result = await client.auth.signUp({
+
+            email: email.value.trim(),
+
+            password: password.value,
+
             options: {
-              emailRedirectTo: authPageUrl
+              emailRedirectTo: loginURL
             }
+
           });
 
-          if (error) throw error;
+          if (result.error) throw result.error;
 
-          if (data.session) {
-            window.location.replace("index.html");
-            return;
+          if (result.data.session) {
+
+            window.location.replace(dashboardURL);
+
+          } else {
+
+            message.textContent =
+              "Account created! Check your email to confirm your account, then log in.";
+
           }
 
-          message.textContent =
-            "Account created! Check your email to confirm your account.";
         } else {
-          const { error } = await client.auth.signInWithPassword({
-            email,
-            password
+
+          result = await client.auth.signInWithPassword({
+
+            email: email.value.trim(),
+
+            password: password.value
+
           });
 
-          if (error) throw error;
+          if (result.error) throw result.error;
 
-          window.location.replace("index.html");
-          return;
+          window.location.replace(dashboardURL);
+
         }
+
       } catch (error) {
+
         message.textContent = error.message;
+
       } finally {
+
         submitBtn.disabled = false;
+
       }
+
     });
 
+    // Google login.
     googleBtn.addEventListener("click", async () => {
+
       googleBtn.disabled = true;
       message.textContent = "Connecting to Google...";
 
-      const { error } = await client.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: authPageUrl
-        }
-      });
+      try {
 
-      if (error) {
+        const { error } =
+          await client.auth.signInWithOAuth({
+
+            provider: "google",
+
+            options: {
+              redirectTo: loginURL
+            }
+
+          });
+
+        if (error) throw error;
+
+      } catch (error) {
+
         message.textContent = error.message;
         googleBtn.disabled = false;
+
       }
+
     });
+
   </script>
 
 </body>
