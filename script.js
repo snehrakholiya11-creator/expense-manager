@@ -8,14 +8,14 @@ const form = document.getElementById("transaction-form");
 
 const recentList = document.getElementById("recent-list");
 const allList = document.getElementById("all-transactions-list");
-const transactionListSearch = document.getElementById("search-transactions");
+const searchInput = document.getElementById("search-transactions");
 
 let currentUser = null;
 let transactions = [];
 
-function showMessage(message, isError = false) {
+function showMessage(message, error = false) {
   statusMessage.textContent = message;
-  statusMessage.style.color = isError ? "#e24b62" : "#6255e7";
+  statusMessage.style.color = error ? "#e24b62" : "#6255e7";
 }
 
 function money(value) {
@@ -51,7 +51,6 @@ function displayDate(value) {
 
 async function initializeApp() {
   if (!client) {
-    app.hidden = false;
     showMessage("Supabase configuration is missing.", true);
     return;
   }
@@ -87,13 +86,13 @@ async function initializeApp() {
     await loadTransactions();
 
   } catch (error) {
-    app.hidden = false;
     showMessage(error.message, true);
   }
 }
 
 
-// Handle logout in any tab or browser session change.
+// LOGOUT SESSION MONITOR
+
 client?.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     window.location.replace("login.html");
@@ -101,7 +100,7 @@ client?.auth.onAuthStateChange((event) => {
 });
 
 
-// LOAD USER TRANSACTIONS
+// LOAD TRANSACTIONS
 
 async function loadTransactions() {
   const { data, error } = await client
@@ -118,12 +117,11 @@ async function loadTransactions() {
   transactions = data || [];
 
   updateDashboard();
-
   showMessage("Your account data is up to date.");
 }
 
 
-// TOTAL CALCULATIONS
+// TOTALS
 
 function calculateTotals() {
   let income = 0;
@@ -132,7 +130,7 @@ function calculateTotals() {
   transactions.forEach(item => {
     if (item.type === "income") {
       income += Number(item.amount);
-    } else {
+    } else if (item.type === "expense") {
       expense += Number(item.amount);
     }
   });
@@ -145,7 +143,7 @@ function calculateTotals() {
 }
 
 
-// UPDATE DASHBOARD
+// DASHBOARD UPDATE
 
 function updateDashboard() {
   const totals = calculateTotals();
@@ -191,11 +189,11 @@ function updateMonthlyOverview() {
     );
   });
 
-  const monthlyIncome = monthly
+  const income = monthly
     .filter(item => item.type === "income")
     .reduce((sum, item) => sum + Number(item.amount), 0);
 
-  const monthlyExpense = monthly
+  const expense = monthly
     .filter(item => item.type === "expense")
     .reduce((sum, item) => sum + Number(item.amount), 0);
 
@@ -204,16 +202,15 @@ function updateMonthlyOverview() {
   );
 
   const average = expenses.length
-    ? expenses.reduce(
-        (sum, item) => sum + Number(item.amount), 0
-      ) / expenses.length
+    ? expenses.reduce((sum, item) => sum + Number(item.amount), 0)
+      / expenses.length
     : 0;
 
   document.getElementById("monthly-income").textContent =
-    money(monthlyIncome);
+    money(income);
 
   document.getElementById("monthly-expense").textContent =
-    money(monthlyExpense);
+    money(expense);
 
   document.getElementById("average-expense").textContent =
     money(average);
@@ -223,7 +220,7 @@ function updateMonthlyOverview() {
 }
 
 
-// CATEGORY CHART
+// CATEGORY ANALYTICS
 
 function updateCategoryChart() {
   const expenses = transactions.filter(
@@ -290,9 +287,9 @@ function updateCategoryChart() {
 }
 
 
-// CREATE TABLE ROW
+// CREATE TRANSACTION TABLE ROW
 
-function createTransactionRow(item, showType = false) {
+function createTransactionRow(item, includeType = false) {
   const row = document.createElement("tr");
 
   const titleCell = document.createElement("td");
@@ -316,7 +313,7 @@ function createTransactionRow(item, showType = false) {
 
   row.append(titleCell, categoryCell, dateCell);
 
-  if (showType) {
+  if (includeType) {
     const typeCell = document.createElement("td");
 
     const badge = document.createElement("span");
@@ -359,7 +356,6 @@ function createTransactionRow(item, showType = false) {
 
 function renderTransactions() {
   recentList.replaceChildren();
-  allList.replaceChildren();
 
   if (!transactions.length) {
     const row = document.createElement("tr");
@@ -371,14 +367,11 @@ function renderTransactions() {
 
     row.appendChild(cell);
     recentList.appendChild(row);
-
-    renderAllTransactions();
-    return;
+  } else {
+    transactions.slice(0, 6).forEach(item => {
+      recentList.appendChild(createTransactionRow(item));
+    });
   }
-
-  transactions.slice(0, 6).forEach(item => {
-    recentList.appendChild(createTransactionRow(item, false));
-  });
 
   renderAllTransactions();
 }
@@ -387,7 +380,7 @@ function renderTransactions() {
 function renderAllTransactions() {
   allList.replaceChildren();
 
-  const query = transactionListSearch.value.trim().toLowerCase();
+  const query = searchInput.value.trim().toLowerCase();
 
   const filtered = transactions.filter(item => {
     return (
@@ -418,27 +411,23 @@ function renderAllTransactions() {
 }
 
 
-transactionListSearch.addEventListener("input", renderAllTransactions);
+searchInput.addEventListener("input", renderAllTransactions);
 
 
 // NAVIGATION
 
-function showPage(pageName) {
+function showPage(name) {
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active-page");
   });
 
-  const target = document.getElementById(pageName + "-page");
-
+  const target = document.getElementById(name + "-page");
   if (!target) return;
 
   target.classList.add("active-page");
 
   document.querySelectorAll(".nav-link").forEach(link => {
-    link.classList.toggle(
-      "active",
-      link.dataset.page === pageName
-    );
+    link.classList.toggle("active", link.dataset.page === name);
   });
 
   const headings = {
@@ -448,7 +437,7 @@ function showPage(pageName) {
   };
 
   document.getElementById("page-heading").textContent =
-    headings[pageName];
+    headings[name];
 }
 
 
@@ -459,7 +448,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 });
 
 
-// MODAL
+// MODAL CONTROLS
 
 document.getElementById("open-modal").addEventListener("click", () => {
   modal.classList.add("show");
@@ -476,15 +465,13 @@ modal.addEventListener("click", event => {
 });
 
 
-// ADD TRANSACTION TO SUPABASE
+// ADD TRANSACTION
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const button = form.querySelector("button[type='submit']");
+  const button = form.querySelector(".submit-button");
   button.disabled = true;
-
-  showMessage("Saving transaction...");
 
   const transaction = {
     title: document.getElementById("title").value.trim(),
@@ -511,8 +498,10 @@ form.addEventListener("submit", async event => {
     return;
   }
 
+  showMessage("Saving transaction...");
+
   try {
-    // Supabase assigns user_id automatically using auth.uid().
+    // Supabase supplies user_id through auth.uid() automatically.
     const { error } = await client
       .from("transactions")
       .insert(transaction);
@@ -520,14 +509,11 @@ form.addEventListener("submit", async event => {
     if (error) throw error;
 
     form.reset();
-
-    document.getElementById("transaction-date").value =
-      todayLocal();
+    document.getElementById("transaction-date").value = todayLocal();
 
     modal.classList.remove("show");
 
     showMessage("Transaction added successfully!");
-
     await loadTransactions();
 
   } catch (error) {
@@ -542,10 +528,7 @@ form.addEventListener("submit", async event => {
 
 document.addEventListener("click", async event => {
   const button = event.target.closest("[data-delete-id]");
-
   if (!button) return;
-
-  const transactionId = button.dataset.deleteId;
 
   if (!confirm("Are you sure you want to delete this transaction?")) {
     return;
@@ -558,12 +541,11 @@ document.addEventListener("click", async event => {
     const { error } = await client
       .from("transactions")
       .delete()
-      .eq("id", transactionId);
+      .eq("id", button.dataset.deleteId);
 
     if (error) throw error;
 
     showMessage("Transaction deleted successfully!");
-
     await loadTransactions();
 
   } catch (error) {
@@ -573,7 +555,7 @@ document.addEventListener("click", async event => {
 });
 
 
-// LOGOUT
+// LOGOUT BUTTON
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
   const button = document.getElementById("logout-btn");
@@ -590,13 +572,12 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
 
   } catch (error) {
     showMessage(error.message, true);
-
     button.disabled = false;
     button.textContent = "↪ Log Out";
   }
 });
 
 
-// START APPLICATION
+// START DASHBOARD
 
 initializeApp();
