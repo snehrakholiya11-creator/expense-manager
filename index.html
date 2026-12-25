@@ -1,166 +1,329 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-
-  <title>Expense Manager</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense.ly - Expense Manager</title>
   <link rel="stylesheet" href="style.css">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <header class="header">
+<div class="app-layout" id="app" hidden>
 
-    <div>
-      <h1>Expense Manager</h1>
-      <p>Manage your income and expenses</p>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">₹</span>
+      <span>Expense<span class="brand-light">.ly</span></span>
     </div>
 
-    <div class="account">
-      <span id="user-email"></span>
-      <button id="logout-btn" class="logout">
-        Log Out
-      </button>
+    <p class="menu-heading">MENU</p>
+
+    <nav class="navigation">
+      <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav-link" data-page="transactions">⇄ Transactions</button>
+      <button class="nav-link" data-page="analytics">▥ Analytics</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">U</div>
+        <div class="profile-details">
+          <strong id="sidebar-user">My Account</strong>
+          <small>Personal Account</small>
+        </div>
+      </div>
+
+      <button id="logout-btn" class="logout-btn">↪ Log Out</button>
     </div>
+  </aside>
 
-  </header>
+  <main class="main-content">
 
-  <main class="container">
-
-    <p id="status-message" role="status"></p>
-
-    <section class="summary">
-
-      <div class="summary-card">
-        <h3>Total Income</h3>
-        <p id="income-total">₹0.00</p>
+    <header class="topbar">
+      <div>
+        <p class="topbar-date" id="today-date"></p>
+        <h1 id="page-heading">Dashboard</h1>
       </div>
 
-      <div class="summary-card">
-        <h3>Total Expenses</h3>
-        <p id="expense-total">₹0.00</p>
+      <button class="add-button" id="open-modal">+ Add Transaction</button>
+    </header>
+
+    <p id="status-message" class="status-message" role="status"></p>
+
+    <!-- DASHBOARD -->
+    <section class="page active-page" id="dashboard-page">
+
+      <div class="welcome-banner">
+        <div>
+          <p>WELCOME BACK 👋</p>
+          <h2>Manage your money smarter.</h2>
+          <span>Track your income and expenses in one place.</span>
+        </div>
+        <div class="welcome-decoration">₹</div>
       </div>
 
-      <div class="summary-card">
-        <h3>Balance</h3>
-        <p id="balance-total">₹0.00</p>
+      <div class="summary-grid">
+
+        <div class="summary-card balance-card">
+          <div class="card-top">
+            <span>Total Balance</span>
+            <span class="card-icon">₹</span>
+          </div>
+          <h2 id="balance-total">₹0.00</h2>
+          <p>Your available balance</p>
+        </div>
+
+        <div class="summary-card income-card">
+          <div class="card-top">
+            <span>Total Income</span>
+            <span class="card-icon">↗</span>
+          </div>
+          <h2 id="income-total">₹0.00</h2>
+          <p>Money received</p>
+        </div>
+
+        <div class="summary-card expense-card">
+          <div class="card-top">
+            <span>Total Expenses</span>
+            <span class="card-icon">↘</span>
+          </div>
+          <h2 id="expense-total">₹0.00</h2>
+          <p>Money spent</p>
+        </div>
+
+        <div class="summary-card count-card">
+          <div class="card-top">
+            <span>Transactions</span>
+            <span class="card-icon">▤</span>
+          </div>
+          <h2 id="transaction-count">0</h2>
+          <p>Total records</p>
+        </div>
+
+      </div>
+
+      <div class="dashboard-grid">
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Spending by Category</h3>
+              <p>Where your money goes</p>
+            </div>
+          </div>
+          <div id="category-chart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Quick Overview</h3>
+              <p>Your financial summary</p>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <span>This Month's Income</span>
+            <strong id="monthly-income">₹0.00</strong>
+          </div>
+
+          <div class="overview-item">
+            <span>This Month's Expenses</span>
+            <strong id="monthly-expense">₹0.00</strong>
+          </div>
+
+          <div class="overview-item">
+            <span>Average Expense</span>
+            <strong id="average-expense">₹0.00</strong>
+          </div>
+
+          <div class="overview-item">
+            <span>Last Transaction</span>
+            <strong id="last-transaction">None</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Recent Transactions</h3>
+            <p>Your latest financial activity</p>
+          </div>
+          <button class="view-all" data-page="transactions">View All →</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>TRANSACTION</th>
+                <th>CATEGORY</th>
+                <th>DATE</th>
+                <th>AMOUNT</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="recent-list"></tbody>
+          </table>
+        </div>
       </div>
 
     </section>
 
-    <section class="panel">
+    <!-- TRANSACTIONS -->
+    <section class="page" id="transactions-page">
 
-      <h2>Add Transaction</h2>
+      <div class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>All Transactions</h3>
+            <p>Manage your income and expenses</p>
+          </div>
+        </div>
 
-      <form id="transaction-form">
+        <input type="search" id="search-transactions"
+               class="search-input"
+               placeholder="Search transactions...">
 
-        <label for="title">Transaction Title</label>
-
-        <input
-          type="text"
-          id="title"
-          placeholder="Example: Salary or Food"
-          required
-        >
-
-        <label for="type">Transaction Type</label>
-
-        <select id="type" required>
-
-          <option value="expense">Expense</option>
-
-          <option value="income">Income</option>
-
-        </select>
-
-        <label for="amount">Amount (₹)</label>
-
-        <input
-          type="number"
-          id="amount"
-          min="0.01"
-          step="0.01"
-          placeholder="Enter amount"
-          required
-        >
-
-        <label for="category">Category</label>
-
-        <input
-          type="text"
-          id="category"
-          placeholder="Example: Food"
-          required
-        >
-
-        <label for="payment-method">Payment Method</label>
-
-        <select id="payment-method">
-
-          <option value="">Select payment method</option>
-
-          <option value="Cash">Cash</option>
-
-          <option value="UPI">UPI</option>
-
-          <option value="Bank Transfer">Bank Transfer</option>
-
-          <option value="Card">Card</option>
-
-          <option value="Other">Other</option>
-
-        </select>
-
-        <label for="transaction-date">Date</label>
-
-        <input
-          type="date"
-          id="transaction-date"
-          required
-        >
-
-        <label for="notes">Notes</label>
-
-        <textarea
-          id="notes"
-          placeholder="Optional notes">
-        </textarea>
-
-        <button type="submit" class="primary">
-          Add Transaction
-        </button>
-
-      </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>TRANSACTION</th>
+                <th>CATEGORY</th>
+                <th>DATE</th>
+                <th>TYPE</th>
+                <th>AMOUNT</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="all-transactions-list"></tbody>
+          </table>
+        </div>
+      </div>
 
     </section>
 
-    <section class="panel">
+    <!-- ANALYTICS -->
+    <section class="page" id="analytics-page">
 
-      <h2>My Transactions</h2>
+      <div class="summary-grid analytics-summary">
 
-      <div id="transaction-list">
+        <div class="summary-card balance-card">
+          <div class="card-top">Total Income</div>
+          <h2 id="analytics-income">₹0.00</h2>
+        </div>
 
-        Loading transactions...
+        <div class="summary-card expense-card">
+          <div class="card-top">Total Expenses</div>
+          <h2 id="analytics-expense">₹0.00</h2>
+        </div>
 
+        <div class="summary-card count-card">
+          <div class="card-top">Total Transactions</div>
+          <h2 id="analytics-count">0</h2>
+        </div>
+
+      </div>
+
+      <div class="panel analytics-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Expense Analysis</h3>
+            <p>Category-wise spending breakdown</p>
+          </div>
+        </div>
+        <div id="analytics-chart"></div>
       </div>
 
     </section>
 
   </main>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script src="supabase-config.js"></script>
+<!-- ADD TRANSACTION POPUP -->
+<div class="modal" id="transaction-modal">
 
-  <script src="script.js"></script>
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <div>
+        <h2>Add Transaction</h2>
+        <p>Enter your transaction details.</p>
+      </div>
+      <button id="close-modal" class="close-button">×</button>
+    </div>
+
+    <form id="transaction-form">
+
+      <label for="title">Transaction Title</label>
+      <input type="text" id="title"
+             placeholder="Example: Monthly Salary" required>
+
+      <label for="type">Transaction Type</label>
+      <select id="type" required>
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+
+      <label for="amount">Amount (₹)</label>
+      <input type="number" id="amount"
+             min="0.01" step="0.01"
+             placeholder="Enter amount" required>
+
+      <label for="category">Category</label>
+      <input type="text" id="category"
+             list="category-options"
+             placeholder="Example: Food" required>
+
+      <datalist id="category-options">
+        <option value="Food">
+        <option value="Shopping">
+        <option value="Transport">
+        <option value="Bills">
+        <option value="Education">
+        <option value="Health">
+        <option value="Entertainment">
+        <option value="Salary">
+        <option value="Business">
+        <option value="Other">
+      </datalist>
+
+      <label for="payment-method">Payment Method</label>
+      <select id="payment-method">
+        <option value="">Select payment method</option>
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+        <option value="Card">Card</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="transaction-date">Date</label>
+      <input type="date" id="transaction-date" required>
+
+      <label for="notes">Notes</label>
+      <textarea id="notes" placeholder="Optional notes..."></textarea>
+
+      <button type="submit" class="submit-button">
+        Save Transaction
+      </button>
+
+    </form>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
 
 </body>
-
 </html>
